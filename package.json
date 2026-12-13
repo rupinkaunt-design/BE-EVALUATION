@@ -1,0 +1,17 @@
+{
+  "name": "chargewise-app",
+  "version": "1.0.0",
+  "description": "ChargeWise — Intelligent EV Charging & Trip Planner",
+  "scripts": {
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "seed": "npm --prefix backend run seed",
+    "test": "node backend/test-e2e.js",
+    "stop": "kill -9 $(lsof -t -i:5001) 2>/dev/null || true",
+    "restart": "npm run stop && npm start",
+    "frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build"
+  },
+  "author": "ChargeWise Team",
+  "license": "MIT"
+}

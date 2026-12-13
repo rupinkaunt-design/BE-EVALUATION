@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChargeWise — Intelligent EV Charging & Trip Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ===== NAV ===== -->
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#" data-nav="home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 11-14h-7l0-6Z"/></svg>
+        </span>
+        ChargeWise
+      </a>
+      <nav class="navlinks" aria-label="Primary">
+        <button class="navlinks__item" data-nav="home">Home</button>
+        <button class="navlinks__item" data-nav="plan">Plan route</button>
+        <button class="navlinks__item" data-nav="vehicles">Vehicles</button>
+        <button class="navlinks__item" data-nav="history">Charging history</button>
+        <button class="navlinks__item" data-nav="dashboard">Dashboard</button>
+      </nav>
+      <div class="topbar__actions">
+        <span class="user-chip" id="user-chip" hidden>
+          <span class="user-chip__avatar" id="user-chip-avatar">A</span>
+          <span class="user-chip__name" id="user-chip-name">Guest</span>
+        </span>
+        <button class="btn btn--ghost" id="signout-btn">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ===== SIGN IN / SIGN UP ===== -->
+    <section class="page page--auth" id="page-auth" data-page="auth" hidden>
+      <div class="auth-shell">
+        <div class="auth-side">
+          <span class="brand brand--static">
+            <span class="brand__mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 11-14h-7l0-6Z"/></svg>
+            </span>
+            ChargeWise
+          </span>
+          <h1>Plan every kilowatt<br>before you leave.</h1>
+          <p>Sign in to load your saved vehicles, trip history and preferred charging networks.</p>
+          <div class="auth-side__trace" aria-hidden="true">
+            <svg viewBox="0 0 320 160" class="trace-svg">
+              <path d="M8 140 H80 V80 H170 V40 H300" class="trace-line" />
+              <circle cx="8" cy="140" r="6" class="trace-node trace-node--start" />
+              <circle cx="170" cy="40" r="6" class="trace-node trace-node--charge" />
+              <circle cx="300" cy="40" r="6" class="trace-node trace-node--end" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="auth-card panel">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab is-active" id="tab-signin" data-mode="signin">Sign in</button>
+            <button type="button" class="auth-tab" id="tab-signup" data-mode="signup">Create account</button>
+          </div>
+          <form id="auth-form" onsubmit="return false;">
+            <div class="field" id="auth-name-field" hidden>
+              <label for="auth-name">Full name</label>
+              <input type="text" id="auth-name" placeholder="Aditi Sharma" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="auth-email">Email</label>
+              <input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email" required>
+            </div>
+            <div class="field">
+              <label for="auth-password">Password</label>
+              <input type="password" id="auth-password" placeholder="••••••••" autocomplete="current-password" required minlength="4">
+            </div>
+            <p class="auth-error" id="auth-error" hidden></p>
+            <button type="submit" class="btn btn--primary btn--block" id="auth-submit">Sign in</button>
+          </form>
+          <p class="auth-switch" id="auth-switch">
+            New to ChargeWise? <button type="button" class="link-btn" id="auth-switch-btn">Create an account</button>
+          </p>
+          <button type="button" class="btn btn--outline btn--block auth-guest" id="auth-guest-btn">Continue as guest</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SIGNED OUT ===== -->
+    <section class="page page--auth" id="page-signedout" data-page="signedout" hidden>
+      <div class="signedout-card panel">
+        <span class="signedout-mark" aria-hidden="true">⚡</span>
+        <h1>You've signed out.</h1>
+        <p>Your garage and trip history are safely saved for the next time you sign in.</p>
+        <div class="signedout-actions" style="display:flex; flex-direction:column; gap:10px; max-width:280px; margin:0 auto;">
+          <button type="button" class="btn btn--primary btn--block" id="signin-again-btn">Sign in again</button>
+          <button type="button" class="btn btn--outline btn--block" id="signedout-guest-btn">Continue as guest</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HOME ===== -->
+    <section class="page" id="page-home" data-page="home">
+      <div class="hero">
+        <div class="hero__eyebrow">Route intelligence for EV drivers</div>
+        <h1 class="hero__title">Never guess your <span>range</span> again.</h1>
+        <p class="hero__lead">ChargeWise reads your battery like a fuel gauge for the whole trip — plotting charging stops on the map before you've even left the driveway.</p>
+        <div class="hero__cta">
+          <button class="btn btn--primary" data-nav="plan">Plan a trip</button>
+          <button class="btn btn--outline" data-nav="vehicles">Add your vehicle</button>
+        </div>
+        <div class="hero__stats">
+          <div class="stat"><span class="stat__num" id="home-stat-vehicles">0</span><span class="stat__label">vehicles in garage</span></div>
+          <div class="stat"><span class="stat__num" id="home-stat-trips">0</span><span class="stat__label">trips simulated</span></div>
+          <div class="stat"><span class="stat__num">120+</span><span class="stat__label">charging points tracked</span></div>
+        </div>
+      </div>
+      <div class="hero__trace" aria-hidden="true">
+        <svg viewBox="0 0 520 300" class="trace-svg">
+          <path d="M10 260 H120 V150 H240 V90 H360 V190 H500" class="trace-line" />
+          <circle cx="10" cy="260" r="7" class="trace-node trace-node--start" />
+          <circle cx="240" cy="90" r="7" class="trace-node trace-node--charge" />
+          <circle cx="360" cy="190" r="7" class="trace-node trace-node--charge" />
+          <circle cx="500" cy="190" r="7" class="trace-node trace-node--end" />
+        </svg>
+        <div class="trace-tag trace-tag--1">78% ⚡</div>
+        <div class="trace-tag trace-tag--2">41% ⚡</div>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="feature-card__index">Vehicle profile</span>
+          <h3>Your EV, remembered.</h3>
+          <p>Pick a model and ChargeWise loads its battery size and plug type automatically — no spec-sheet hunting.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-card__index">Trip simulator</span>
+          <h3>Battery math, done for you.</h3>
+          <p>Enter an origin and destination. We calculate exactly how much charge you'll have left on arrival.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-card__index">Live network</span>
+          <h3>Chargers, as they really are.</h3>
+          <p>A live-updating grid of nearby stations — available, occupied, or offline — so you plan around reality.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== PLAN ROUTE ===== -->
+    <section class="page" id="page-plan" data-page="plan" hidden>
+      <div class="page-head">
+        <span class="page-head__eyebrow">Trip simulator</span>
+        <h1>Plan your route.</h1>
+        <p>Choose a vehicle and a route — ChargeWise runs the range math and flags any charging stops you'll need.</p>
+      </div>
+      <div class="plan-layout">
+        <div class="panel plan-form" id="plan-form">
+          <div class="field">
+            <label for="plan-vehicle">Vehicle</label>
+            <select id="plan-vehicle"></select>
+          </div>
+          <div class="field">
+            <label for="plan-start-charge">Starting battery</label>
+            <div class="range-field">
+              <input type="range" id="plan-start-charge" min="20" max="100" value="100" step="1">
+              <span class="range-field__value" id="plan-start-charge-value">100%</span>
+            </div>
+          </div>
+          <!-- Route Planning Card (Origin & Destination) -->
+          <div class="route-planner-card" id="route-planner-card">
+            <!-- Origin Search Field -->
+            <div class="route-field-group" id="origin-field-wrap">
+              <div class="route-field-header">
+                <label for="plan-origin-input" class="route-field-label">
+                  <span class="route-badge route-badge--origin">Origin</span>
+                </label>
+                <button type="button" class="gps-btn" id="btn-use-my-location" title="Use current GPS location (from my way)">
+                  <span class="gps-icon">⌖</span>
+                  <span class="gps-text">My location</span>
+                </button>
+              </div>
+              <div class="search-box-wrap">
+                <span class="search-box-icon" aria-hidden="true">🟢</span>
+                <input 
+                  type="text" 
+                  id="plan-origin-input" 
+                  class="location-input" 
+                  placeholder="Enter starting city, airport, hub..." 
+                  autocomplete="off" 
+                  spellcheck="false" 
+                  value="Delhi"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                >
+                <button type="button" class="clear-search-btn" id="origin-clear-btn" title="Clear input" aria-label="Clear origin">×</button>
+              </div>
+              <div class="autocomplete-dropdown" id="origin-dropdown" hidden>
+                <div class="autocomplete-items" id="origin-suggestions"></div>
+              </div>
+            </div>
+
+            <!-- Central Route Connector & Swap Button -->
+            <div class="route-connector-bar">
+              <div class="route-connector-track" aria-hidden="true">
+                <span class="track-dot"></span>
+                <span class="track-dot"></span>
+                <span class="track-dot"></span>
+              </div>
+              <button type="button" class="field-swap-btn" id="btn-swap-route" title="Swap Origin & Destination" aria-label="Swap origin and destination">
+                <span class="swap-icon">⇅</span>
+              </button>
+            </div>
+
+            <!-- Destination Search Field -->
+            <div class="route-field-group" id="dest-field-wrap">
+              <div class="route-field-header">
+                <label for="plan-dest-input" class="route-field-label">
+                  <span class="route-badge route-badge--dest">Destination</span>
+                </label>
+              </div>
+              <div class="search-box-wrap">
+                <span class="search-box-icon" aria-hidden="true">🏁</span>
+                <input 
+                  type="text" 
+                  id="plan-dest-input" 
+                  class="location-input" 
+                  placeholder="Enter destination city, hotel, or station..." 
+                  autocomplete="off" 
+                  spellcheck="false" 
+                  value="Jaipur"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                >
+                <button type="button" class="clear-search-btn" id="dest-clear-btn" title="Clear input" aria-label="Clear destination">×</button>
+              </div>
+              <div class="autocomplete-dropdown" id="dest-dropdown" hidden>
+                <div class="autocomplete-items" id="dest-suggestions"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Route Presets -->
+          <div class="quick-routes-panel">
+            <span class="quick-routes-title">Popular corridors:</span>
+            <div class="quick-routes-chips" id="quick-routes-chips">
+              <button type="button" class="route-chip" data-from="Delhi" data-to="Jaipur">Delhi ⇄ Jaipur</button>
+              <button type="button" class="route-chip" data-from="Mumbai" data-to="Pune">Mumbai ⇄ Pune</button>
+              <button type="button" class="route-chip" data-from="Bengaluru" data-to="Mysuru">Bengaluru ⇄ Mysuru</button>
+              <button type="button" class="route-chip" data-from="Delhi" data-to="Agra">Delhi ⇄ Agra</button>
+              <button type="button" class="route-chip" data-from="Delhi" data-to="Chandigarh">Delhi ⇄ Chandigarh</button>
+              <button type="button" class="route-chip" data-from="Hyderabad" data-to="Vijayawada">Hyderabad ⇄ Vijayawada</button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn--primary btn--block" id="plan-submit">Plan trip</button>
+          <p class="form-hint" id="plan-hint">Select a vehicle and search any route across India.</p>
+        </div>
+
+        <aside class="panel plan-result" id="plan-result">
+          <div class="empty-state">
+            <span class="empty-state__mark" aria-hidden="true">⚡</span>
+            <h3>Your itinerary will appear here.</h3>
+            <p>Fill in the trip details and click <strong>Plan trip</strong> to see the battery forecast and any recommended charging stops.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== VEHICLES ===== -->
+    <section class="page" id="page-vehicles" data-page="vehicles" hidden>
+      <div class="page-head page-head--split">
+        <div>
+          <span class="page-head__eyebrow">Your garage</span>
+          <h1>Manage your vehicles.</h1>
+          <p>Vehicle details help ChargeWise determine compatible chargers and estimate route energy needs.</p>
+        </div>
+        <button class="btn btn--primary" id="add-vehicle-btn">Add vehicle</button>
+      </div>
+
+      <div class="vehicle-form-wrap" id="vehicle-form-wrap" hidden>
+        <div class="panel vehicle-form" id="vehicle-form">
+          <div class="field">
+            <label for="vf-nickname">Nickname</label>
+            <input type="text" id="vf-nickname" placeholder="my i5">
+          </div>
+          <div class="field">
+            <label for="vf-model">Model</label>
+            <select id="vf-model"></select>
+          </div>
+          <div class="vehicle-form__specs" id="vf-specs">
+            <div class="spec"><span>Battery</span><strong id="vf-spec-battery">—</strong></div>
+            <div class="spec"><span>Range</span><strong id="vf-spec-range">—</strong></div>
+            <div class="spec"><span>Efficiency</span><strong id="vf-spec-efficiency">—</strong></div>
+            <div class="spec"><span>Connector</span><strong id="vf-spec-connector">—</strong></div>
+          </div>
+          <div class="field">
+            <label for="vf-network">Preferred network</label>
+            <select id="vf-network">
+              <option>No preference</option>
+              <option>Tata Power EZ Charge</option>
+              <option>Statiq</option>
+              <option>Zeon Charging</option>
+              <option>Ather Grid</option>
+              <option>ChargeZone</option>
+            </select>
+          </div>
+          <div class="vehicle-form__actions">
+            <button type="button" class="btn btn--ghost" id="vehicle-form-cancel">Cancel</button>
+            <button type="button" class="btn btn--primary" id="vehicle-form-save">Save vehicle</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="vehicle-list" id="vehicle-list"></div>
+    </section>
+
+    <!-- ===== CHARGING HISTORY / LIVE PANEL ===== -->
+    <section class="page" id="page-history" data-page="history" hidden>
+      <div class="page-head">
+        <span class="page-head__eyebrow">Live network telemetry</span>
+        <h1>Nearby chargers.</h1>
+        <p>Station status updates automatically, just like a real charging network feed.</p>
+      </div>
+      <div class="station-filters">
+        <div class="station-filters__group">
+          <span style="font-size:0.85rem;color:var(--text-muted);">Network:</span>
+          <select id="station-network-filter" class="station-filter-select">
+            <option value="all">All Networks</option>
+            <option value="Tata Power EZ Charge">Tata Power EZ Charge</option>
+            <option value="Statiq">Statiq</option>
+            <option value="Zeon Charging">Zeon Charging</option>
+            <option value="Ather Grid">Ather Grid</option>
+            <option value="ChargeZone">ChargeZone</option>
+          </select>
+        </div>
+        <div class="station-filters__group">
+          <span style="font-size:0.85rem;color:var(--text-muted);">Status:</span>
+          <button type="button" class="filter-pill is-active" data-status-filter="all">All</button>
+          <button type="button" class="filter-pill" data-status-filter="available">Available</button>
+          <button type="button" class="filter-pill" data-status-filter="busy">In Use</button>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span class="legend__item"><i class="dot dot--available"></i> Available</span>
+        <span class="legend__item"><i class="dot dot--busy"></i> In use</span>
+        <span class="legend__item"><i class="dot dot--offline"></i> Offline</span>
+      </div>
+      <div class="charger-grid" id="charger-grid"></div>
+
+      <div class="page-head page-head--split" style="margin-top:64px;">
+        <div>
+          <span class="page-head__eyebrow">Past sessions</span>
+          <h2>Charging history.</h2>
+        </div>
+        <button class="btn btn--primary btn--sm" id="log-session-btn" type="button">+ Log Session</button>
+      </div>
+      <div class="history-table-wrap">
+        <table class="history-table" id="history-table">
+          <thead>
+            <tr><th>Date</th><th>Station</th><th>Vehicle</th><th>Energy added</th><th>Cost</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== DASHBOARD ===== -->
+    <section class="page" id="page-dashboard" data-page="dashboard" hidden>
+      <div class="page-head">
+        <span class="page-head__eyebrow">Overview</span>
+        <h1>Dashboard.</h1>
+        <p>A quick read on your garage, your routes, and the network around you.</p>
+      </div>
+      <div class="dash-grid">
+        <div class="panel dash-card">
+          <span class="dash-card__label">Saved vehicles</span>
+          <span class="dash-card__value" id="dash-vehicles">0</span>
+        </div>
+        <div class="panel dash-card">
+          <span class="dash-card__label">Trips simulated</span>
+          <span class="dash-card__value" id="dash-trips">0</span>
+        </div>
+        <div class="panel dash-card">
+          <span class="dash-card__label">Chargers online now</span>
+          <span class="dash-card__value" id="dash-online">0<span class="dash-card__of">/ 0</span></span>
+        </div>
+        <div class="panel dash-card">
+          <span class="dash-card__label">Avg. efficiency</span>
+          <span class="dash-card__value" id="dash-efficiency">—</span>
+        </div>
+      </div>
+      <div class="panel dash-chart">
+        <h3>Battery on arrival — recent simulations</h3>
+        <div class="bars" id="dash-bars"></div>
+        <p class="dash-chart__empty" id="dash-bars-empty">Plan a trip to see your arrival-battery history here.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== LOG SESSION MODAL ===== -->
+  <div class="modal-overlay" id="session-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Log Charging Session</h3>
+        <button class="modal-close" id="session-modal-close" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="session-modal-form">
+        <div class="field">
+          <label for="modal-station">Station Name</label>
+          <input type="text" id="modal-station" placeholder="e.g. Neemrana Highway Plaza" required>
+        </div>
+        <div class="field">
+          <label for="modal-vehicle">Vehicle</label>
+          <input type="text" id="modal-vehicle" placeholder="e.g. my i5 or Nexon Max" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="modal-energy">Energy added (kWh)</label>
+            <input type="number" id="modal-energy" placeholder="32.5" step="0.1" min="1" required>
+          </div>
+          <div class="field">
+            <label for="modal-cost">Total cost (₹)</label>
+            <input type="number" id="modal-cost" placeholder="450" step="1" min="1" required>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:20px;">
+          <button class="btn btn--ghost btn--block" id="modal-session-cancel" type="button">Cancel</button>
+          <button class="btn btn--primary btn--block" id="modal-session-save" type="submit">Save Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
