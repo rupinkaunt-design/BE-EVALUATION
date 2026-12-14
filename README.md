@@ -45,3 +45,13 @@ BE-EVALUATION/
 │   ├── vercel.json     # Vercel SPA routing configuration
 │   └── package.json    # Frontend dependencies and scripts
 └── render.yaml         # Render deployment configuration
+
+```
+
+## Evaluation submission folders
+
+- **CE1/**: Original API-integrated HTML/CSS/JavaScript interface and its backend snapshot. Configure `CE1/backend/.env` from `.env.example`, install with `npm --prefix CE1/backend ci`, then start with `npm --prefix CE1/backend start`. Open http://localhost:5001.
+- **CE2/**: Express/Mongoose MVC backend, services, tests and API collections. Configure `CE2/.env`, run `npm --prefix CE2 ci` and `npm --prefix CE2 start`.
+- **FE/**: React/Vite frontend. Run `npm --prefix FE ci` and `npm --prefix FE run dev` with CE2 running on port 5001. Build with `npm --prefix FE run build`.
+
+Use a running MongoDB instance and a unique JWT secret. Run only one backend on port 5001 at a time. Original deployment folders remain unchanged for Vercel and Render compatibility. Evaluation folders are snapshots; future changes should be synchronized as needed.
