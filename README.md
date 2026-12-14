@@ -5,7 +5,7 @@ ChargeWise is a full-stack EV charging and trip planning web application built t
 Whether preparing for a long-distance highway trip or tracking regular city top-ups, drivers can calculate energy usage before departing, identify suitable charging stops along the way, check station connector types and power ratings, and maintain a complete record of past charging sessions and costs in one dashboard.
 ## Live Deployment
 
-- **Frontend (Vercel):** https://ev-chargewise.netlify.app/
+- **Frontend (Netlify):** https://ev-chargewise.netlify.app/
 - **Backend API (Render):** https://chargewise-backend-c206.onrender.com
 - **Health Check:** https://chargewise-backend-c206.onrender.com/api/health
 
