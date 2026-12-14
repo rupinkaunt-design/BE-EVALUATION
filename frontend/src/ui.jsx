@@ -1,7 +1,0 @@
-import {useState,useEffect} from 'react';import {request,message} from './api';
-export function useData(url){const [data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[version,setVersion]=useState(0);useEffect(()=>{let active=true;setLoading(true);setError('');request('get',url).then(d=>{if(active)setData(d)}).catch(e=>{if(active)setError(message(e))}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[url,version]);return {data,loading,error,reload:()=>setVersion(v=>v+1)}}
-export function Status({loading,error}){return <>{loading&&<p role="status">Loading…</p>}{error&&<p role="alert" className="text-red-300">{error}</p>}</>}
-export function Field({label,value,onChange,type='text',...props}){return <label className="field">{label}<input type={type} value={value} onChange={e=>onChange(e.target.value)} {...props}/></label>}
-export function Select({label,value,onChange,children}){return <label className="field">{label}<select required value={value} onChange={e=>onChange(e.target.value)}>{children}</select></label>}
-export function Card({title,children}){return <article className="panel"><h2>{title}</h2>{children}</article>}
-export function useAction(reload){const [busy,setBusy]=useState(false),[error,setError]=useState('');async function run(fn){setBusy(true);setError('');try{await fn();reload?.();return true}catch(e){setError(message(e));return false}finally{setBusy(false)}}return {busy,error,run}}

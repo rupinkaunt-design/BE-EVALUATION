@@ -33,25 +33,21 @@ Planning long-distance travel in an electric vehicle requires accounting for bat
 
 ```text
 BE-EVALUATION/
-├── backend/
-│   ├── config/         # Database connection setup
-│   ├── controllers/    # Request handling and business logic
-│   ├── middleware/     # JWT authentication and error handling
-│   ├── models/         # Mongoose schemas (Users, Vehicles, Trips, Stations)
-│   ├── routes/         # Express API route definitions
-│   └── server.js       # Application entry point
-├── frontend/
-│   ├── src/            # React components, pages, and API service helpers
-│   ├── vercel.json     # Vercel SPA routing configuration
-│   └── package.json    # Frontend dependencies and scripts
-└── render.yaml         # Render deployment configuration
-
+├── CE1/   # HTML, CSS, JavaScript and backend API
+├── CE2/   # Express/Mongoose MVC backend and Postman collections
+├── FE/    # React/Vite frontend and project documentation
+├── .gitignore
+├── package.json
+├── render.yaml
+└── setup.sh
 ```
 
-## Evaluation submission folders
+## Run locally
 
-- **CE1/**: Original API-integrated HTML/CSS/JavaScript interface and its backend snapshot. Configure `CE1/backend/.env` from `.env.example`, install with `npm --prefix CE1/backend ci`, then start with `npm --prefix CE1/backend start`. Open http://localhost:5001.
-- **CE2/**: Express/Mongoose MVC backend, services, tests and API collections. Configure `CE2/.env`, run `npm --prefix CE2 ci` and `npm --prefix CE2 start`.
-- **FE/**: React/Vite frontend. Run `npm --prefix FE ci` and `npm --prefix FE run dev` with CE2 running on port 5001. Build with `npm --prefix FE run build`.
+Start MongoDB. Configure a private `CE2/.env` from `CE2/.env.example` with a strong JWT secret and MongoDB URI. Run `bash setup.sh` from the repository root to install, build and start the React application at http://localhost:5001. For development run `npm start` and `npm run frontend` in separate terminals.
 
-Use a running MongoDB instance and a unique JWT secret. Run only one backend on port 5001 at a time. Original deployment folders remain unchanged for Vercel and Render compatibility. Evaluation folders are snapshots; future changes should be synchronized as needed.
+For CE1, configure `CE1/backend/.env`, run `npm --prefix CE1/backend ci` and `npm --prefix CE1/backend start`, then open http://localhost:5001. The earlier localStorage-only version is preserved in `CE1/original-localstorage/`. Run only one backend at a time.
+
+## Deployment
+
+Render root directory: `CE2`. Vercel root directory: `FE`. Existing hosted projects must have their root directory settings updated before redeploying. See [deployment notes](FE/docs/DEPLOYMENT.md). Historical verification notes in FE/docs describe earlier versions; runtime testing after restructuring is pending.

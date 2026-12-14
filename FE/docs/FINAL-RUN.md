@@ -4,7 +4,7 @@
 1. Keep MongoDB running (if needed: `/opt/homebrew/opt/mongodb-community/bin/mongod --config /opt/homebrew/etc/mongod.conf`).
 2. Stop the old ChargeWise backend with Ctrl+C in its terminal. Extract this ZIP and open its folder in VS Code.
 3. Run `bash setup.sh` from the extracted project root. It installs dependencies, creates a local environment file, builds React and starts Express. Open http://localhost:5001.
-4. Sign in again; the generated JWT secret is new. Existing MongoDB data remains in the same local chargewise database. To retain sessions or a custom database, copy your original backend/.env locally before setup (do not commit it).
+4. Sign in again; the generated JWT secret is new. Existing MongoDB data remains in the same local chargewise database. To retain sessions or a custom database, copy your original CE2/.env locally before setup (do not commit it).
 
 ## Verify
 `curl -s http://localhost:5001/api/vehicles/catalog | python3 -m json.tool`

@@ -66,7 +66,10 @@ app.use('/api/locations', locationRoutes);
 
 // Optional: Serve frontend static files if accessed from root backend
 const frontendPath = path.join(__dirname, '..');
-app.use(express.static(frontendPath));
+// Serve only public CE1 assets, not the backend source directory.
+for (const asset of ['style.css', 'script.js']) {
+  app.get('/' + asset, (req, res) => res.sendFile(path.join(frontendPath, asset)));
+}
 
 // Fallback route for API 404s
 app.all('/api/*', (req, res) => {

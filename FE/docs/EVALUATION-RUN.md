@@ -9,14 +9,14 @@
 From the project directory:
 
 ```sh
-npm --prefix backend ci
-npm --prefix frontend ci
+npm --prefix CE2 ci
+npm --prefix FE ci
 ```
 
-If `backend/.env` does not exist, create it from `backend/.env.example`, then configure `MONGODB_URI` and a private random `JWT_SECRET`:
+If `CE2/.env` does not exist, create it from `CE2/.env.example`, then configure `MONGODB_URI` and a private random `JWT_SECRET`:
 
 ```sh
-cp backend/.env.example backend/.env
+cp CE2/.env.example CE2/.env
 ```
 
 Start MongoDB if it is installed as a Homebrew service:
@@ -49,8 +49,8 @@ Open the Vite URL shown in the frontend terminal (normally `http://localhost:300
 ## Verification commands
 
 ```sh
-cd backend && node --test test/*.test.js
-npm --prefix backend audit --omit=dev
-npm --prefix frontend run build
+cd CE2 && node --test test/*.test.js
+npm --prefix CE2 audit --omit=dev
+npm --prefix FE run build
 curl -fsS http://localhost:5001/api/health
 ```
